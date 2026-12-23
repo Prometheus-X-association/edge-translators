@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DS4S-CAT-09 Evidence · Edge Translators (esco_helper)</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --text: #1d2330; --muted: #5d6677; --border: #dde1e8;
+    --accent: #2453a6; --pass: #1a7f45; --pass-bg: #e5f5eb; --fail: #b42318; --fail-bg: #fdecea;
+    --code-bg: #f1f3f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171c; --card: #1c2027; --text: #e6e9ef; --muted: #9aa3b2; --border: #2e343e;
+      --accent: #7aa2f7; --pass: #5fd08c; --pass-bg: #163222; --fail: #ff8a80; --fail-bg: #3a1b1a;
+      --code-bg: #232831;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 0 0 12px; display: flex; align-items: center; gap: 10px; }
+  h2 .n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+          background: var(--accent); color: var(--card); font-size: 13px; }
+  h3 { font-size: 15px; margin: 20px 0 8px; }
+  p { margin: 0 0 10px; }
+  .sub { color: var(--muted); margin-bottom: 20px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .tag { border: 1px solid var(--border); background: var(--card); border-radius: 999px;
+         padding: 3px 12px; font-size: 13px; }
+  .tag b { font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+          padding: 20px; margin-bottom: 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  input[type=text] { flex: 1; min-width: 260px; padding: 8px 10px; border: 1px solid var(--border);
+         border-radius: 6px; background: var(--bg); color: var(--text); font: 14px ui-monospace, monospace; }
+  textarea { width: 100%; height: 300px; margin-top: 12px; padding: 10px; border: 1px solid var(--border);
+         border-radius: 6px; background: var(--code-bg); color: var(--text); resize: vertical;
+         font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  button { padding: 8px 14px; border-radius: 6px; border: 1px solid var(--border); background: var(--card);
+           color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--card); font-weight: 600; }
+  button.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  button:disabled { opacity: .55; cursor: default; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .status { font-size: 14px; }
+  .ok { color: var(--pass); } .err { color: var(--fail); }
+  code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  td.mono { font-family: ui-monospace, monospace; font-size: 12.5px; word-break: break-all; }
+  .verdict { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 16px; border-radius: 8px; }
+  .verdict.pass { background: var(--pass-bg); } .verdict.fail { background: var(--fail-bg); }
+  .badge { font-size: 22px; font-weight: 800; letter-spacing: .04em; }
+  .pass .badge { color: var(--pass); } .fail .badge { color: var(--fail); }
+  .counts { display: flex; gap: 18px; font-size: 14px; }
+  .counts b { font-size: 18px; }
+  pre { background: var(--code-bg); border-radius: 6px; padding: 12px; overflow: auto; max-height: 420px;
+        font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; margin: 0; }
+  details summary { cursor: pointer; font-weight: 600; }
+  .hidden { display: none; }
+  .how td:first-child { white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>DS4S-CAT-09 Evidence: Edge Translators (esco_helper)</h1>
+  <p class="sub">Checks that a skills dataset uses valid ESCO identifiers and official ESCO labels, and produces a JSON evidence report.</p>
+  <div class="tags">
+    <span class="tag">Rulebook: <b>DS4Skills Rulebook v0.4</b></span>
+    <span class="tag">Rule: <b>DS4S-CAT-09</b> Open standards &amp; shared vocabulary</span>
+    <span class="tag">Reference standard: <b>ESCO v1.2.1</b> (fixed)</span>
+  </div>
+
+  <section class="card">
+    <h2>How esco_helper is used</h2>
+    <table class="how">
+      <tr><th>Dataset entry</th><th>esco_helper call</th><th>Valid when</th></tr>
+      <tr><td>Has an <code>id</code></td>
+          <td><code>POST /esco/getLabel</code> with the ESCO UUID and the target language</td>
+          <td>The UUID exists in ESCO, and esco_helper returns its official label</td></tr>
+      <tr><td>Has only a <code>label</code></td>
+          <td><code>POST /esco/translate</code> with exact matching (<code>maxDistance: 0</code>, no synonyms)</td>
+          <td>The label is an official ESCO term, and esco_helper returns its ID and its label in the target language</td></tr>
+    </table>
+    <p class="muted" style="margin-top:10px">esco_helper only loads ESCO v1.2.1, so requests send no version parameter. The report declares the version instead.
+      IDs can be written as <code>esco:&lt;uuid&gt;</code>, a bare UUID or a full <code>http://data.europa.eu/esco/…/&lt;uuid&gt;</code> URI.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">1</span>Connect to esco_helper</h2>
+    <div class="row">
+      <input type="text" id="api" spellcheck="false" aria-label="esco_helper API base URL">
+      <button id="btnTest">Test connection</button>
+    </div>
+    <p class="status muted" id="conn" style="margin-top:8px">Start esco_helper first, for example with <code>docker compose up --build -d</code> in the <code>esco-helper</code> folder.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span>Choose a dataset</h2>
+    <div class="row">
+      <button data-preset="skills.pass.json">skills.pass.json <span class="muted">(compliant)</span></button>
+      <button data-preset="skills.fail.json">skills.fail.json <span class="muted">(seeded invalid)</span></button>
+      <button id="btnOpen">Open file…</button>
+      <input type="file" id="file" accept=".json,application/json" class="hidden">
+      <button id="btnDlData">Download dataset</button>
+    </div>
+    <p class="muted" style="margin-top:8px">Dataset: <b id="dsName"></b>. You can edit the JSON below before you run the check.</p>
+    <textarea id="input" spellcheck="false" aria-label="Dataset JSON"></textarea>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">3</span>Validate</h2>
+    <div class="row">
+      <button class="primary" id="btnRun">Run validation with esco_helper</button>
+      <span class="status" id="runStatus"></span>
+    </div>
+  </section>
+
+  <section class="card hidden" id="result">
+    <h2><span class="n">4</span>Evidence</h2>
+    <div class="verdict" id="verdict">
+      <span class="badge" id="badge"></span>
+      <div class="counts">
+        <span>Total <b id="cTotal"></b></span>
+        <span>Valid <b id="cValid"></b></span>
+        <span>Invalid <b id="cInvalid"></b></span>
+      </div>
+      <span class="muted" id="verdictNote"></span>
+    </div>
+
+    <h3>Valid entries</h3>
+    <table><thead><tr><th>ESCO ID</th><th>Input label</th><th>Official ESCO label</th><th>Matched by</th></tr></thead>
+      <tbody id="tValid"></tbody></table>
+
+    <h3>Flagged invalid entries</h3>
+    <table><thead><tr><th>ID</th><th>Input label</th><th>Reason</th></tr></thead>
+      <tbody id="tInvalid"></tbody></table>
+
+    <h3>Evidence report (JSON)</h3>
+    <div class="row" style="margin-bottom:8px">
+      <button class="primary" id="btnDlReport">Download report</button>
+      <button id="btnCopy">Copy</button>
+      <span class="muted" id="copyNote"></span>
+    </div>
+    <pre id="report"></pre>
+
+    <h3>esco_helper calls</h3>
+    <details>
+      <summary>Show every request sent to esco_helper and its response</summary>
+      <pre id="log" style="margin-top:10px"></pre>
+    </details>
+  </section>
+</main>
+
+<script>
+// ---------- Synthetic datasets (UUIDs checked against ESCO v1.2.1) ----------
+const PRESETS = {
+  "skills.pass.json": {
+    targetLanguage: "en",
+    items: [
+      { id: "esco:edebd83d-35f6-4ed5-a940-6c203d178c01", label: "Data Science" },
+      { id: "esco:ccd0a1d9-afda-43d9-b901-96344886e14d", label: "Python" },
+      { id: "esco:598de5b0-5b58-4ea7-8058-a4bc4d18c742", label: "SQL" },
+      { id: "http://data.europa.eu/esco/skill/21c5790c-0930-4d74-b3b0-84caf5af12ea", label: "Budget management" },
+      { label: "travailler en équipe", language: "fr" }
+    ]
+  },
+  "skills.fail.json": {
+    targetLanguage: "en",
+    items: [
+      { id: "esco:edebd83d-35f6-4ed5-a940-6c203d178c01", label: "Data Science" },
+      { id: "esco:ccd0a1d9-afda-43d9-b901-96344886e14d", label: "Python" },
+      { id: "esco:invalid-9999-xyz", label: "Internal legacy competency Level 4" },
+      { id: "esco:3f0e9c4a-1b2d-4c5e-8f7a-9b0c1d2e3f4a", label: "Synergy orchestration" },
+      { label: "Ninja-level Excel wizardry" }
+    ]
+  }
+};
+
+const REFERENCE_STANDARD = "ESCO v1.2.1";
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const KNOWN_CONCEPT = { uri: "edebd83d-35f6-4ed5-a940-6c203d178c01", label: "data science" };
+
+const $ = (id) => document.getElementById(id);
+let datasetName = "", datasetText = "", lastReport = null, calls = [];
+
+// ---------- esco_helper HTTP client ----------
+function apiBase() { return $("api").value.trim().replace(/\/+$/, ""); }
+
+async function callEsco(endpoint, body) {
+  const url = `${apiBase()}/esco/${endpoint}`;
+  let res, data;
+  try {
+    res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  } catch (e) {
+    throw new Error(`Cannot reach esco_helper at ${url}. Is it running?`);
+  }
+  try { data = await res.json(); }
+  catch (e) { throw new Error(`Unexpected response (HTTP ${res.status}) from ${url}. Is this the esco_helper API?`); }
+  calls.push(`POST /esco/${endpoint} ${JSON.stringify(body)}\n  -> ${res.status} ${JSON.stringify(data)}`);
+  // Language problems (unsupported or not loaded) stop the whole run: no report can be trusted.
+  if (data && data.code) {
+    const extra = data.supportedLanguages ? ` Supported: ${data.supportedLanguages.join(", ")}.` : "";
+    throw new Error(`esco_helper: ${data.error}.${extra}`);
+  }
+  return data;
+}
+
+// "esco:<uuid>", "<uuid>" or "http://data.europa.eu/esco/<type>/<uuid>" -> "<uuid>"
+function normalizeId(id) {
+  return String(id).trim()
+    .replace(/^esco:/i, "")
+    .replace(/^https?:\/\/data\.europa\.eu\/esco\/[^/]+\//i, "")
+    .toLowerCase();
+}
+
+// ---------- Validation of one entry ----------
+async function checkItem(item, lang) {
+  const inputLabel = item.label ?? null;
+
+  if (item.id) {
+    const uuid = normalizeId(item.id);
+    const data = await callEsco("getLabel", { uri: uuid, language: lang });
+    if (data.label) {
+      return { valid: true, entry: { id: item.id, inputLabel, officialLabel: data.label, language: lang, matchedBy: "id" } };
+    }
+    const reason = UUID_RE.test(uuid)
+      ? `Identifier not found in ${REFERENCE_STANDARD}`
+      : `Malformed identifier (not an ESCO UUID); not found in ${REFERENCE_STANDARD}`;
+    return { valid: false, entry: { id: item.id, inputLabel, reason } };
+  }
+
+  if (inputLabel) {
+    const data = await callEsco("translate", {
+      label: inputLabel, sourceLanguage: item.language || lang, destLanguage: lang,
+      maxDistance: 0, enableSynonyms: false
+    });
+    if (data.uri) {
+      return { valid: true, entry: { id: `esco:${data.uri}`, inputLabel, officialLabel: data.translation, language: lang, matchedBy: "label" } };
+    }
+    return { valid: false, entry: { id: null, inputLabel, reason: `No ESCO identifier, and the label is not an official ${REFERENCE_STANDARD} term` } };
+  }
+
+  return { valid: false, entry: { id: null, inputLabel: null, reason: "Entry has neither an ESCO identifier nor a label" } };
+}
+
+// ---------- Validation of the whole dataset -> evidence report ----------
+async function validate(dataset) {
+  const lang = dataset.targetLanguage || "en";
+  const validItems = [], flaggedInvalidItems = [];
+  for (const [i, item] of dataset.items.entries()) {
+    $("runStatus").textContent = `Checking entry ${i + 1} of ${dataset.items.length}…`;
+    const r = await checkItem(item || {}, lang);
+    (r.valid ? validItems : flaggedInvalidItems).push(r.entry);
+  }
+  return {
+    buildingBlock: "Edge Translators (esco_helper)",
+    ruleId: "DS4S-CAT-09",
+    rulebook: "DS4Skills Rulebook v0.4",
+    referenceStandard: REFERENCE_STANDARD,
+    dataset: datasetName,
+    targetLanguage: lang,
+    escoHelperApi: apiBase(),
+    generatedAt: new Date().toISOString(),
+    summary: {
+      total: dataset.items.length,
+      valid: validItems.length,
+      invalid: flaggedInvalidItems.length,
+      status: flaggedInvalidItems.length === 0 ? "PASS" : "FAIL"
+    },
+    validItems,
+    flaggedInvalidItems
+  };
+}
+
+// ---------- UI ----------
+function setDataset(name, text) {
+  datasetName = name; datasetText = text;
+  $("dsName").textContent = name;
+  $("input").value = text;
+  document.querySelectorAll("[data-preset]").forEach(b => b.classList.toggle("active", b.dataset.preset === name));
+}
+
+function cell(text, mono) {
+  const td = document.createElement("td");
+  td.textContent = text ?? "—";
+  if (mono) td.className = "mono";
+  return td;
+}
+
+function renderRows(tbody, rows, cols, emptyText) {
+  tbody.replaceChildren();
+  if (!rows.length) {
+    const tr = document.createElement("tr"); const td = cell(emptyText);
+    td.colSpan = cols.length; td.className = "muted"; tr.append(td); tbody.append(tr); return;
+  }
+  for (const r of rows) {
+    const tr = document.createElement("tr");
+    cols.forEach(([key, mono]) => tr.append(cell(r[key], mono)));
+    tbody.append(tr);
+  }
+}
+
+function renderReport(report) {
+  const pass = report.summary.status === "PASS";
+  $("verdict").className = `verdict ${pass ? "pass" : "fail"}`;
+  $("badge").textContent = report.summary.status;
+  $("cTotal").textContent = report.summary.total;
+  $("cValid").textContent = report.summary.valid;
+  $("cInvalid").textContent = report.summary.invalid;
+  $("verdictNote").textContent = pass
+    ? `Every entry is a valid ${REFERENCE_STANDARD} concept.`
+    : `${report.summary.invalid} entr${report.summary.invalid === 1 ? "y is" : "ies are"} not valid ${REFERENCE_STANDARD}.`;
+  renderRows($("tValid"), report.validItems, [["id", true], ["inputLabel"], ["officialLabel"], ["matchedBy"]], "No valid entries.");
+  renderRows($("tInvalid"), report.flaggedInvalidItems, [["id", true], ["inputLabel"], ["reason"]], "No invalid entries.");
+  $("report").textContent = JSON.stringify(report, null, 2);
+  $("log").textContent = calls.join("\n\n");
+  $("copyNote").textContent = "";
+  $("result").classList.remove("hidden");
+  $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function download(filename, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+async function testConnection() {
+  const out = $("conn");
+  out.className = "status muted"; out.textContent = "Testing…";
+  try {
+    const data = await callEsco("getLabel", { uri: KNOWN_CONCEPT.uri, language: "en" });
+    if (data.label !== KNOWN_CONCEPT.label) throw new Error(`esco_helper answered, but did not resolve a known ESCO concept (${JSON.stringify(data)}).`);
+    out.className = "status ok";
+    out.textContent = `Connected: esco_helper resolved ESCO concept ${KNOWN_CONCEPT.uri} to "${data.label}".`;
+  } catch (e) {
+    out.className = "status err"; out.textContent = e.message;
+  } finally {
+    calls = [];
+  }
+}
+
+async function run() {
+  const status = $("runStatus");
+  status.className = "status";
+  let dataset;
+  try {
+    dataset = JSON.parse($("input").value);
+    if (!dataset || !Array.isArray(dataset.items) || dataset.items.length === 0) throw new Error('the JSON needs a non-empty "items" array.');
+  } catch (e) {
+    status.className = "status err"; status.textContent = `Invalid dataset: ${e.message}`; return;
+  }
+  if ($("input").value !== datasetText && !datasetName.endsWith("(edited)")) datasetName += " (edited)";
+
+  $("btnRun").disabled = true; calls = [];
+  try {
+    lastReport = await validate(dataset);
+    status.textContent = `Done: ${lastReport.summary.total} entries checked.`;
+    renderReport(lastReport);
+  } catch (e) {
+    status.className = "status err"; status.textContent = e.message;
+  } finally {
+    $("btnRun").disabled = false;
+  }
+}
+
+// ---------- Wiring ----------
+$("api").value = new URLSearchParams(location.search).get("api") || "http://localhost:8080/api/v1";
+document.querySelectorAll("[data-preset]").forEach(b =>
+  b.addEventListener("click", () => setDataset(b.dataset.preset, JSON.stringify(PRESETS[b.dataset.preset], null, 2))));
+$("btnOpen").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; if (f) setDataset(f.name, await f.text());
+  e.target.value = "";
+});
+$("btnDlData").addEventListener("click", () => download(datasetName.replace(" (edited)", ""), $("input").value));
+$("btnTest").addEventListener("click", testConnection);
+$("btnRun").addEventListener("click", run);
+$("btnDlReport").addEventListener("click", () => {
+  if (lastReport) download(`report.${lastReport.dataset.replace(" (edited)", "").replace(/\.json$/i, "")}.json`, JSON.stringify(lastReport, null, 2));
+});
+$("btnCopy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("report").textContent); $("copyNote").textContent = "Copied."; }
+  catch (e) { $("copyNote").textContent = "Copy is blocked here: select the text instead."; }
+});
+
+setDataset("skills.fail.json", JSON.stringify(PRESETS["skills.fail.json"], null, 2));
+testConnection();
+</script>
+</body>
+</html>

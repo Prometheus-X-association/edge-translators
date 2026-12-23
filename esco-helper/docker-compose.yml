@@ -1,0 +1,24 @@
+# Standalone ESCO Helper service.
+#   docker compose up --build -d
+#   Swagger UI: http://localhost:8080/api/v1/swagger/
+#
+# Values can be overridden from the shell or from a .env file in this folder.
+services:
+  esco-helper:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: esco-helper:latest
+    init: true
+    restart: unless-stopped
+    environment:
+      # Port and interface the Express server listens on inside the container.
+      PORT: 8080
+      IP: 0.0.0.0
+      # Base URL (no trailing slash) serving the files
+      # <ESCO_FILES_PREFIX>_<lang>.json for en, fr, fi, es and de.
+      # They are downloaded on startup, so the container needs access to it.
+      ESCO_FILES_LOCATION: ${ESCO_FILES_LOCATION:-https://storage.googleapis.com/esco-tables-headai}
+      ESCO_FILES_PREFIX: ${ESCO_FILES_PREFIX:-esco_labels_expanded}
+    ports:
+      - "${ESCO_HELPER_PORT:-8080}:8080"
