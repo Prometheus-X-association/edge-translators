@@ -3,7 +3,8 @@
   "description": "ESCO Helper - Backend Application",
   "scripts": {
     "start": "node index.js",
-    "dev": "nodemon index.js"
+    "dev": "nodemon index.js",
+    "test:perf": "node tests/performance/load-test.js"
   },
   "dependencies": {
     "body-parser": "^1.20.3",

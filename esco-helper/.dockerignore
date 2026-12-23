@@ -1,0 +1,10 @@
+node_modules
+npm-debug.log
+.env
+.env.*
+tests
+Dockerfile
+docker-compose.yml
+.dockerignore
+process*.json
+synchronizeLibrary.sh

@@ -1,28 +1,31 @@
-ARG NODE_VERSION=23.7.0
-ARG ALPINE_VERSION=3.20
+ARG NODE_VERSION=24
 
-FROM node:${NODE_VERSION}-alpine${ALPINE_VERSION}
+FROM node:${NODE_VERSION}-alpine
 
-RUN apk add --no-cache bash curl
-
-# USER node
+ENV NODE_ENV=production \
+    PORT=8080 \
+    IP=0.0.0.0 \
+    ESCO_FILES_PREFIX=esco_labels_expanded
 
 WORKDIR /usr/src/app
 
-COPY --chown=node:node package*.json ./
+COPY package*.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
-COPY --chown=node:node constants/ ./constants
-COPY --chown=node:node controllers/ ./controllers
-COPY --chown=node:node lib/ ./lib
-COPY --chown=node:node routes/ ./routes
-COPY --chown=node:node utils/ ./utils
-COPY --chown=node:node index.js .
+COPY constants/ ./constants
+COPY controllers/ ./controllers
+COPY lib/ ./lib
+COPY routes/ ./routes
+COPY utils/ ./utils
+COPY index.js ./
+
+USER node
 
 EXPOSE 8080
 
-HEALTHCHECK --start-period=60s CMD curl -f http://esco-helper:8080/api/v1/swagger || exit 1
-
-ENTRYPOINT ["docker-entrypoint.sh"]
+# The server only starts listening once the ESCO tables are downloaded and loaded,
+# so the first successful response means the service is ready.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=120s --retries=3 \
+    CMD wget -qO /dev/null "http://${IP}:${PORT}/api/v1/swagger/" || exit 1
 
 CMD ["node", "index.js"]
