@@ -13,8 +13,6 @@ dependencies = [
     "sentencepiece>=0.2.1",
     "stqdm==0.0.5",
     "streamlit==1.66.1",
-    "streamlit-authenticator==0.4.2",
-    "streamlit-extras==0.5.5",
     "urllib3>=2.8.0",
 ]
 [dependency-groups]
