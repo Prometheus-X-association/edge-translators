@@ -2,7 +2,6 @@ import json
 import os
 from elasticsearch import Elasticsearch
 import streamlit as st
-import extra_streamlit_components as stx
 
 
 def init_state():
